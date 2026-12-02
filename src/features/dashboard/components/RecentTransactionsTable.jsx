@@ -395,7 +395,7 @@ function RecentTransactionsTable({ globalSearchQuery = "", onDataChange = () => 
         {queryTerms.length === 0 && visibleTransactions.length > 0 && (
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-b from-transparent via-white/65 to-white/95"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-b from-transparent via-white/65 to-white/95 dark:via-slate-900/70 dark:to-slate-900/95"
           />
         )}
       </CardContent>

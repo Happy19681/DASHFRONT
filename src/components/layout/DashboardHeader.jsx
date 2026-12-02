@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
-import { Bell, ChevronDown, ChevronRight, Command, Inbox, Search, Settings, X } from "lucide-react";
+import { Bell, ChevronDown, ChevronRight, Command, Inbox, LogOut, Moon, Search, Settings, Sun, X } from "lucide-react";
 import profilePicture from "@/assets/picture.jpg";
 import { navigationGroups } from "@/app/navigation";
 
-function DashboardHeader({ onSearchQueryChange, onToggleAvailability, searchQuery, userAvailability }) {
+function DashboardHeader({ onSearchQueryChange, onSignOut, onToggleAvailability, onToggleTheme, searchQuery, theme, userEmail, userAvailability }) {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const searchRef = useRef(null);
@@ -197,11 +197,23 @@ function DashboardHeader({ onSearchQueryChange, onToggleAvailability, searchQuer
         >
           <Inbox aria-hidden="true" size={17} strokeWidth={1.7} />
         </button>
+        <button
+          aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+          aria-pressed={theme === "dark"}
+          className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-500 hover:bg-gray-50"
+          onClick={onToggleTheme}
+          title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+          type="button"
+        >
+          {theme === "dark"
+            ? <Sun aria-hidden="true" size={17} strokeWidth={1.7} />
+            : <Moon aria-hidden="true" size={17} strokeWidth={1.7} />}
+        </button>
         <div className="relative shrink-0" ref={profileMenuRef}>
           <button
             aria-expanded={isProfileMenuOpen}
             aria-haspopup="dialog"
-            aria-label="Open profile menu for Salung Prastyo"
+            aria-label={`Open profile menu for ${userEmail}`}
             className="block size-8 overflow-hidden rounded-md border border-gray-200 bg-white outline-none focus-visible:ring-2 focus-visible:ring-[#9CA3AF]"
             onClick={() => setIsProfileMenuOpen((open) => !open)}
             type="button"
@@ -222,8 +234,8 @@ function DashboardHeader({ onSearchQueryChange, onToggleAvailability, searchQuer
               <div className="flex items-center gap-2 border-b border-gray-100 px-2 pb-2 pt-1">
                 <img alt="" className="size-9 rounded-md object-cover" src={profilePicture} />
                 <span className="min-w-0 leading-tight">
-                  <span className="block truncate text-xs font-medium text-gray-900">Salung Prastyo</span>
-                  <span className="block truncate text-[10px] text-gray-500">Sales Operator</span>
+                  <span className="block truncate text-xs font-medium text-gray-900">{userEmail}</span>
+                  <span className="block truncate text-[10px] text-gray-500">Administrator</span>
                 </span>
                 <ChevronDown aria-hidden="true" className="ml-auto rotate-180 text-gray-400" size={14} />
               </div>
@@ -246,6 +258,17 @@ function DashboardHeader({ onSearchQueryChange, onToggleAvailability, searchQuer
                 <Settings aria-hidden="true" className="text-gray-500" size={14} />
                 Account settings
               </Link>
+              <button
+                className="flex w-full items-center gap-2 rounded-md px-2 py-2 text-left text-xs text-gray-700 hover:bg-[#F5F4F2]"
+                onClick={() => {
+                  setIsProfileMenuOpen(false);
+                  onSignOut();
+                }}
+                type="button"
+              >
+                <LogOut aria-hidden="true" className="text-gray-500" size={14} />
+                Sign out
+              </button>
             </div>
           )}
         </div>

@@ -66,7 +66,7 @@ function escapeCSV(value) {
 }
 
 function DashboardPage() {
-  const { searchQuery } = useOutletContext();
+  const { searchQuery, userEmail } = useOutletContext();
   const [selectedPeriod, setSelectedPeriod] = useState("Daily");
   const [selectedDate, setSelectedDate] = useState(() => new Date());
   const [metrics, setMetrics] = useState(() => makeMetricCards(null));
@@ -126,7 +126,7 @@ function DashboardPage() {
           className="text-[20px] font-semibold leading-7 tracking-[-0.02em] text-[#111827]"
           id="dashboard-welcome"
         >
-          Welcome back, Salung
+          Welcome back, {userEmail.split("@")[0]}
         </h1>
 
         <div className="flex flex-wrap items-center gap-2 md:gap-[14px]">

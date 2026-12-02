@@ -101,40 +101,136 @@
     --sidebar-accent-foreground: #111827;
     --sidebar-border: #E5E7EB;
     --sidebar-ring: #9CA3AF;
+    --dashboard-surface: #FFFFFF;
+    --dashboard-surface-muted: #F5F4F2;
+    --dashboard-hover: #F9FAFB;
+    --dashboard-border: #E5E7EB;
+    --dashboard-text-primary: #111827;
+    --dashboard-text-secondary: #374151;
+    --dashboard-text-muted: #6B7280;
+    --dashboard-action-bg: #111827;
+    --dashboard-action-fg: #FFFFFF;
+    --dashboard-chart-current: #111827;
+    --dashboard-chart-previous: #D1D5DB;
+    --dashboard-chart-axis: #6B7280;
+    --dashboard-chart-axis-line: #9CA3AF;
+    --dashboard-chart-grid-cell: #F8F8F8;
+    --dashboard-chart-grid-stroke: #FFFFFF;
+    --dashboard-chart-tooltip-bg: #FFFFFF;
+    --dashboard-chart-tooltip-header: #F8F8F8;
+    --dashboard-chart-tooltip-border: #D1D5DB;
 }
 
 .dark {
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.205 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.205 0 0);
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.922 0 0);
-    --primary-foreground: oklch(0.205 0 0);
-    --secondary: oklch(0.269 0 0);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.269 0 0);
-    --accent-foreground: oklch(0.985 0 0);
+    --background: #0B1120;
+    --foreground: #F1F5F9;
+    --card: #111827;
+    --card-foreground: #F1F5F9;
+    --popover: #172033;
+    --popover-foreground: #F1F5F9;
+    --primary: #E2E8F0;
+    --primary-foreground: #0F172A;
+    --secondary: #1E293B;
+    --secondary-foreground: #E2E8F0;
+    --muted: #1E293B;
+    --muted-foreground: #94A3B8;
+    --accent: #1E293B;
+    --accent-foreground: #F1F5F9;
     --destructive: oklch(0.704 0.191 22.216);
-    --border: oklch(1 0 0 / 10%);
-    --input: oklch(1 0 0 / 15%);
-    --ring: oklch(0.556 0 0);
+    --border: #334155;
+    --input: #334155;
+    --ring: #64748B;
     --chart-1: oklch(0.87 0 0);
     --chart-2: oklch(0.556 0 0);
     --chart-3: oklch(0.439 0 0);
     --chart-4: oklch(0.371 0 0);
     --chart-5: oklch(0.269 0 0);
-    --sidebar: oklch(0.205 0 0);
-    --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-primary: oklch(0.488 0.243 264.376);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.269 0 0);
-    --sidebar-accent-foreground: oklch(0.985 0 0);
-    --sidebar-border: oklch(1 0 0 / 10%);
-    --sidebar-ring: oklch(0.556 0 0);
+    --sidebar: #111827;
+    --sidebar-foreground: #F1F5F9;
+    --sidebar-primary: #334155;
+    --sidebar-primary-foreground: #F1F5F9;
+    --sidebar-accent: #1E293B;
+    --sidebar-accent-foreground: #F1F5F9;
+    --sidebar-border: #334155;
+    --sidebar-ring: #64748B;
+    --dashboard-surface: #111827;
+    --dashboard-surface-muted: #1E293B;
+    --dashboard-hover: #334155;
+    --dashboard-border: #334155;
+    --dashboard-text-primary: #F1F5F9;
+    --dashboard-text-secondary: #CBD5E1;
+    --dashboard-text-muted: #94A3B8;
+    --dashboard-action-bg: #E2E8F0;
+    --dashboard-action-fg: #0F172A;
+    --dashboard-chart-current: #E2E8F0;
+    --dashboard-chart-previous: #64748B;
+    --dashboard-chart-axis: #94A3B8;
+    --dashboard-chart-axis-line: #64748B;
+    --dashboard-chart-grid-cell: #172033;
+    --dashboard-chart-grid-stroke: #1E293B;
+    --dashboard-chart-tooltip-bg: #111827;
+    --dashboard-chart-tooltip-header: #1E293B;
+    --dashboard-chart-tooltip-border: #475569;
+}
+
+.dark {
+  color-scheme: dark;
+}
+
+.dark [class~="bg-white"],
+.dark [class~="bg-[#FAFAFA]"] {
+  background-color: var(--dashboard-surface);
+}
+
+.dark [class~="bg-gray-50"],
+.dark [class~="bg-gray-100"],
+.dark [class~="bg-[#F5F4F2]"],
+.dark [class~="bg-[#F4F4F6]"],
+.dark [class~="bg-[#F3F4F6]"],
+.dark [class~="bg-[#F9FAFB]"],
+.dark [class~="bg-[#EEEEF0]"] {
+  background-color: var(--dashboard-surface-muted);
+}
+
+.dark [class~="bg-[#111827]"][class~="text-white"],
+.dark [class~="bg-gray-900"][class~="text-white"] {
+  background-color: var(--dashboard-action-bg);
+  color: var(--dashboard-action-fg);
+}
+
+.dark [class~="text-gray-900"],
+.dark [class~="text-gray-800"],
+.dark [class~="text-[#111827]"] {
+  color: var(--dashboard-text-primary);
+}
+
+.dark [class~="text-gray-700"],
+.dark [class~="text-gray-600"],
+.dark [class~="text-[#374151]"] {
+  color: var(--dashboard-text-secondary);
+}
+
+.dark [class~="text-gray-500"],
+.dark [class~="text-gray-400"],
+.dark [class~="text-[#6B7280]"],
+.dark [class~="text-[#9CA3AF]"] {
+  color: var(--dashboard-text-muted);
+}
+
+.dark [class~="border-gray-100"],
+.dark [class~="border-gray-200"],
+.dark [class~="border-gray-300"],
+.dark [class~="border-[#E5E7EB]"],
+.dark [class~="border-[#D1D5DB]"] {
+  border-color: var(--dashboard-border);
+}
+
+.dark [class~="hover:bg-gray-50"]:hover,
+.dark [class~="hover:bg-gray-100"]:hover,
+.dark [class~="hover:bg-[#F5F4F2]"]:hover,
+.dark [class~="hover:bg-[#F9FAFB]"]:hover,
+.dark [class~="hover:bg-[#EEEEF0]"]:hover {
+  background-color: var(--dashboard-hover);
 }
 
 @layer base {

@@ -173,7 +173,7 @@ function SalesTrendChart({ selectedDate, selectedPeriod, onPeriodChange, revenue
         >
           <defs>
             <pattern height="14" id="sales-trend-grid" patternUnits="userSpaceOnUse" width="14">
-              <rect fill="#F8F8F8" height="12.5" stroke="#FFFFFF" strokeWidth="0.7" width="12.5" x="0.75" y="0.75" />
+              <rect fill="var(--dashboard-chart-grid-cell)" height="12.5" stroke="var(--dashboard-chart-grid-stroke)" strokeWidth="0.7" width="12.5" x="0.75" y="0.75" />
             </pattern>
           </defs>
 
@@ -184,8 +184,8 @@ function SalesTrendChart({ selectedDate, selectedPeriod, onPeriodChange, revenue
             const y = plot.bottom - (tick / 6) * plotHeight;
             return (
               <g key={tick}>
-                <line stroke="#9CA3AF" strokeWidth="1" x1={plot.left - 5} x2={plot.left - 1} y1={y} y2={y} />
-                <text fill="#9CA3AF" fontFamily="Inter, sans-serif" fontSize="12" textAnchor="end" x="42" y={y + 4}>
+                <line stroke="var(--dashboard-chart-axis-line)" strokeWidth="1" x1={plot.left - 5} x2={plot.left - 1} y1={y} y2={y} />
+                <text fill="var(--dashboard-chart-axis)" fontFamily="Inter, sans-serif" fontSize="12" textAnchor="end" x="42" y={y + 4}>
                   {`$${revenueFormatter.format(value)}`}
                 </text>
               </g>
@@ -207,7 +207,7 @@ function SalesTrendChart({ selectedDate, selectedPeriod, onPeriodChange, revenue
                     <g key={`${month}-${columnIndex}`}>
                       {Array.from({ length: rows }, (_, row) => (
                         <rect
-                          fill={isPreviousYear ? "#D1D5DB" : "#111111"}
+                          fill={isPreviousYear ? "var(--dashboard-chart-previous)" : "var(--dashboard-chart-current)"}
                           height={cellSize}
                           key={`revenue-${row}`}
                           rx="0.6"
@@ -220,7 +220,7 @@ function SalesTrendChart({ selectedDate, selectedPeriod, onPeriodChange, revenue
                   );
                 })}
                 <text
-                  fill={monthIndex === selectedMonthIndex ? "#111827" : "#6B7280"}
+                  fill={monthIndex === selectedMonthIndex ? "var(--dashboard-text-primary)" : "var(--dashboard-chart-axis)"}
                   fontFamily="Inter, sans-serif"
                   fontSize="11"
                   fontWeight={monthIndex === selectedMonthIndex ? "600" : "400"}
@@ -231,16 +231,16 @@ function SalesTrendChart({ selectedDate, selectedPeriod, onPeriodChange, revenue
                   {month}
                 </text>
                 {monthIndex < months.length - 1 && (
-                  <circle cx={plot.left + monthIndex * monthWidth + monthWidth - 3} cy="333" fill="#D1D5DB" r="1" />
+                  <circle cx={plot.left + monthIndex * monthWidth + monthWidth - 3} cy="333" fill="var(--dashboard-chart-previous)" r="1" />
                 )}
               </g>
             );
           })}
 
-          <line stroke="#9CA3AF" strokeWidth="1" x1={plot.left} x2={plot.right} y1={plot.bottom} y2={plot.bottom} />
-          <line stroke="#6B7280" strokeDasharray="2 3" strokeWidth="1" x1={activeMonthX} x2={activeMonthX} y1={plot.top} y2={plot.bottom} />
+          <line stroke="var(--dashboard-chart-axis-line)" strokeWidth="1" x1={plot.left} x2={plot.right} y1={plot.bottom} y2={plot.bottom} />
+          <line stroke="var(--dashboard-chart-axis)" strokeDasharray="2 3" strokeWidth="1" x1={activeMonthX} x2={activeMonthX} y1={plot.top} y2={plot.bottom} />
           <line
-            stroke="#6B7280"
+            stroke="var(--dashboard-chart-axis)"
             strokeDasharray="2 3"
             strokeWidth="1"
             x1={activeMonthX}
@@ -248,19 +248,19 @@ function SalesTrendChart({ selectedDate, selectedPeriod, onPeriodChange, revenue
             y1={activeMonthY}
             y2={Math.max(tooltipY, Math.min(tooltipY + tooltipHeight, activeMonthY))}
           />
-          <circle cx={activeMonthX} cy={activeMonthY} fill="#111827" r="4.5" stroke="white" strokeWidth="1.5" />
+          <circle cx={activeMonthX} cy={activeMonthY} fill="var(--dashboard-chart-current)" r="4.5" stroke="var(--dashboard-chart-tooltip-bg)" strokeWidth="1.5" />
           <g transform={`translate(${tooltipX}, ${tooltipY})`}>
-            <rect fill="white" height="112" rx="8" stroke="#D1D5DB" strokeWidth="1" width="154" />
-            <path d="M8 1H146a7 7 0 0 1 7 7v24H1V8a7 7 0 0 1 7-7Z" fill="#F8F8F8" />
-            <text fill="#6B7280" fontFamily="Inter, sans-serif" fontSize="13" x="12" y="21">
+            <rect fill="var(--dashboard-chart-tooltip-bg)" height="112" rx="8" stroke="var(--dashboard-chart-tooltip-border)" strokeWidth="1" width="154" />
+            <path d="M8 1H146a7 7 0 0 1 7 7v24H1V8a7 7 0 0 1 7-7Z" fill="var(--dashboard-chart-tooltip-header)" />
+            <text fill="var(--dashboard-chart-axis)" fontFamily="Inter, sans-serif" fontSize="13" x="12" y="21">
                   {tooltipDate}
             </text>
-            <circle cx="14" cy="54" fill="#D1D5DB" r="2.2" />
-            <text fill="#6B7280" fontFamily="Inter, sans-serif" fontSize="12" x="22" y="58">Previous year</text>
-            <text fill="#111827" fontFamily="Inter, sans-serif" fontSize="13" fontWeight="600" textAnchor="end" x="140" y="58">{tooltipPreviousRevenue}</text>
-            <circle cx="14" cy="84" fill="#111827" r="2.2" />
-            <text fill="#6B7280" fontFamily="Inter, sans-serif" fontSize="12" x="22" y="88">Current year</text>
-            <text fill="#111827" fontFamily="Inter, sans-serif" fontSize="13" fontWeight="600" textAnchor="end" x="140" y="88">{tooltipCurrentRevenue}</text>
+            <circle cx="14" cy="54" fill="var(--dashboard-chart-previous)" r="2.2" />
+            <text fill="var(--dashboard-chart-axis)" fontFamily="Inter, sans-serif" fontSize="12" x="22" y="58">Previous year</text>
+            <text fill="var(--dashboard-text-primary)" fontFamily="Inter, sans-serif" fontSize="13" fontWeight="600" textAnchor="end" x="140" y="58">{tooltipPreviousRevenue}</text>
+            <circle cx="14" cy="84" fill="var(--dashboard-chart-current)" r="2.2" />
+            <text fill="var(--dashboard-chart-axis)" fontFamily="Inter, sans-serif" fontSize="12" x="22" y="88">Current year</text>
+            <text fill="var(--dashboard-text-primary)" fontFamily="Inter, sans-serif" fontSize="13" fontWeight="600" textAnchor="end" x="140" y="88">{tooltipCurrentRevenue}</text>
           </g>
         </svg>
       </CardContent>

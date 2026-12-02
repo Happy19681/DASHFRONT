@@ -19,6 +19,17 @@ export function downloadSvgElement(svgElement, fileName) {
   svg.setAttribute("width", String(Math.round(width)));
   svg.setAttribute("height", String(Math.round(height)));
 
+  const originalNodes = [svgElement, ...svgElement.querySelectorAll("*")];
+  const clonedNodes = [svg, ...svg.querySelectorAll("*")];
+  originalNodes.forEach((original, index) => {
+    const clone = clonedNodes[index];
+    ["fill", "stroke"].forEach((property) => {
+      if (clone.getAttribute(property)?.includes("var(")) {
+        clone.setAttribute(property, getComputedStyle(original).getPropertyValue(property));
+      }
+    });
+  });
+
   const markup = new XMLSerializer().serializeToString(svg);
   downloadBlob(new Blob([markup], { type: "image/svg+xml;charset=utf-8" }), fileName);
 }

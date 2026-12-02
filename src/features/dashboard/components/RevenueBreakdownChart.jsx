@@ -276,11 +276,11 @@ function RevenueBreakdownChart({ selectedDate, selectedPeriod, dataRevision }) {
           role="img"
           viewBox="0 0 300 200"
         >
-          <rect fill="#FCFCFC" height="159" rx="2" width="296" x="2" y="8" />
+          <rect fill="var(--dashboard-chart-grid-cell)" height="159" rx="2" width="296" x="2" y="8" />
           {[8, 31, 54, 76, 99, 122, 145, 167].map((y) => (
             <g key={y}>
-              <line stroke="#D1D5DB" strokeDasharray="1 4" strokeWidth="1" x1="2" x2="298" y1={y} y2={y} />
-              <circle cx="2" cy={y} fill="#9CA3AF" r="1.5" />
+              <line stroke="var(--dashboard-chart-previous)" strokeDasharray="1 4" strokeWidth="1" x1="2" x2="298" y1={y} y2={y} />
+              <circle cx="2" cy={y} fill="var(--dashboard-chart-axis)" r="1.5" />
             </g>
           ))}
             {bars.map(({ grayHeight, blackHeight, product, revenue: productRevenue }, index) => {
@@ -290,7 +290,7 @@ function RevenueBreakdownChart({ selectedDate, selectedPeriod, dataRevision }) {
             return (
               <g key={index}>
                 <rect
-                  fill="#D1D5DB"
+                  fill="var(--dashboard-chart-previous)"
                   height={boundedGrayHeight}
                   rx="1.5"
                   width="3.5"
@@ -298,7 +298,7 @@ function RevenueBreakdownChart({ selectedDate, selectedPeriod, dataRevision }) {
                   y={167 - boundedGrayHeight}
                 />
                 <rect
-                  fill="#111827"
+                  fill="var(--dashboard-chart-current)"
                   height={boundedBlackHeight}
                   rx="1.5"
                   width="2"
@@ -309,9 +309,9 @@ function RevenueBreakdownChart({ selectedDate, selectedPeriod, dataRevision }) {
               </g>
             );
           })}
-          <line stroke="#D1D5DB" strokeDasharray="1 4" x1="40" x2="220" y1="195" y2="195" />
-          <text fill="#6B7280" fontFamily="Inter, sans-serif" fontSize="9" x="2" y="195">{rangeStartLabel}</text>
-          <text fill="#6B7280" fontFamily="Inter, sans-serif" fontSize="9" textAnchor="end" x="298" y="195">{rangeEndLabel} {rangeEnd.getFullYear()}</text>
+          <line stroke="var(--dashboard-chart-previous)" strokeDasharray="1 4" x1="40" x2="220" y1="195" y2="195" />
+          <text fill="var(--dashboard-chart-axis)" fontFamily="Inter, sans-serif" fontSize="9" x="2" y="195">{rangeStartLabel}</text>
+          <text fill="var(--dashboard-chart-axis)" fontFamily="Inter, sans-serif" fontSize="9" textAnchor="end" x="298" y="195">{rangeEndLabel} {rangeEnd.getFullYear()}</text>
         </svg>
       </CardContent>
     </Card>

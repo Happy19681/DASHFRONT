@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { NavLink } from "react-router";
-import { Check, ChevronDown, Plus, Settings } from "lucide-react";
+import { Check, ChevronDown, LogOut, Plus, Settings } from "lucide-react";
 import { navigationGroups } from "@/app/navigation";
 import agencyLogo from "@/assets/logo.png";
 import profilePicture from "@/assets/picture.jpg";
@@ -10,9 +10,11 @@ function SidebarContents({
   availableWorkspaces,
   compact = false,
   onCreateWorkspace,
+  onSignOut,
   onSelectWorkspace,
   onToggleAvailability,
   userAvailability,
+  userEmail,
 }) {
   const [isAgencyOpen, setIsAgencyOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
@@ -254,12 +256,12 @@ function SidebarContents({
         <button
           aria-expanded={isProfileOpen}
           aria-haspopup="dialog"
-          aria-label="Open profile options for Salung Prastyo"
+          aria-label={`Open profile options for ${userEmail}`}
           className={`flex items-center rounded-lg border border-gray-200 bg-white text-left hover:bg-[#F9FAFB] ${
             compact ? "size-10 justify-center p-0" : "h-[42px] w-full gap-2 px-2 py-1"
           }`}
           onClick={() => setIsProfileOpen((open) => !open)}
-          title={compact ? "Salung Prastyo - Sales Operator" : undefined}
+          title={compact ? `${userEmail} - Administrator` : undefined}
           type="button"
         >
           <span className={`relative shrink-0 ${compact ? "size-full" : "size-6"}`}>
@@ -273,12 +275,8 @@ function SidebarContents({
           {!compact && (
             <>
               <span className="min-w-0 flex-1 leading-tight">
-                <span className="block truncate text-[13px] font-medium leading-[18px] text-gray-900">
-                  Salung Prastyo
-                </span>
-                <span className="block truncate text-[11px] leading-[14px] text-gray-500">
-                  Sales Operator
-                </span>
+                <span className="block truncate text-[13px] font-medium leading-[18px] text-gray-900">{userEmail}</span>
+                <span className="block truncate text-[11px] leading-[14px] text-gray-500">Administrator</span>
               </span>
               <ChevronDown aria-hidden="true" className="text-[#9CA3AF]" size={14} />
             </>
@@ -296,8 +294,8 @@ function SidebarContents({
             <div className="flex items-center gap-2 border-b border-gray-100 px-2 pb-2 pt-1">
               <img alt="" className="size-9 rounded-md object-cover" src={profilePicture} />
               <span className="min-w-0 leading-tight">
-                <span className="block truncate text-xs font-medium text-gray-900">Salung Prastyo</span>
-                <span className="block truncate text-[10px] text-gray-500">Sales Operator</span>
+                <span className="block truncate text-xs font-medium text-gray-900">{userEmail}</span>
+                <span className="block truncate text-[10px] text-gray-500">Administrator</span>
               </span>
             </div>
             <button
@@ -319,6 +317,14 @@ function SidebarContents({
               <Settings aria-hidden="true" className="text-gray-500" size={14} />
               Account settings
             </NavLink>
+            <button
+              className="flex w-full items-center gap-2 rounded-md px-2 py-2 text-left text-xs text-gray-700 hover:bg-[#F5F4F2]"
+              onClick={onSignOut}
+              type="button"
+            >
+              <LogOut aria-hidden="true" className="text-gray-500" size={14} />
+              Sign out
+            </button>
           </div>
         )}
       </div>
@@ -326,7 +332,7 @@ function SidebarContents({
   );
 }
 
-function AppSidebar({ onToggleAvailability, userAvailability }) {
+function AppSidebar({ onSignOut, onToggleAvailability, userEmail, userAvailability }) {
   const [availableWorkspaces, setAvailableWorkspaces] = useState(["Spark Pixel Team"]);
   const [activeWorkspace, setActiveWorkspace] = useState("Spark Pixel Team");
 
@@ -342,9 +348,11 @@ function AppSidebar({ onToggleAvailability, userAvailability }) {
           activeWorkspace={activeWorkspace}
           availableWorkspaces={availableWorkspaces}
           onCreateWorkspace={handleCreateWorkspace}
+          onSignOut={onSignOut}
           onSelectWorkspace={setActiveWorkspace}
           onToggleAvailability={onToggleAvailability}
           userAvailability={userAvailability}
+          userEmail={userEmail}
         />
       </aside>
       <aside className="fixed inset-y-0 left-0 z-30 flex w-[68px] flex-col border-r border-gray-200 bg-[#F5F4F2] lg:hidden">
@@ -353,9 +361,11 @@ function AppSidebar({ onToggleAvailability, userAvailability }) {
           availableWorkspaces={availableWorkspaces}
           compact
           onCreateWorkspace={handleCreateWorkspace}
+          onSignOut={onSignOut}
           onSelectWorkspace={setActiveWorkspace}
           onToggleAvailability={onToggleAvailability}
           userAvailability={userAvailability}
+          userEmail={userEmail}
         />
       </aside>
     </>
