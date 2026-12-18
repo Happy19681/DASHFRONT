@@ -32,14 +32,14 @@ const statusStyles = {
 };
 
 const emptyForm = {
-  customer: "",
-  product: "",
+  customerId: "",
+  productId: "",
   status: "Success",
   quantity: "1",
-  unitPrice: "",
 };
 function RecentTransactionsTable({ globalSearchQuery = "", onDataChange = () => {} }) {
   const [rows, setRows] = useState([]);
+  const [loadingRows, setLoadingRows] = useState(true);
   const [apiError, setApiError] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedIds, setSelectedIds] = useState([]);
@@ -47,14 +47,37 @@ function RecentTransactionsTable({ globalSearchQuery = "", onDataChange = () => 
   const [showTableMenu, setShowTableMenu] = useState(false);
   const [modal, setModal] = useState(null);
   const [form, setForm] = useState(emptyForm);
+  const [customers, setCustomers] = useState([]);
+  const [products, setProducts] = useState([]);
+  const [loadingOptions, setLoadingOptions] = useState(false);
+  const [formError, setFormError] = useState("");
+  const [saving, setSaving] = useState(false);
   const actionMenuRef = useRef(null);
   const tableMenuRef = useRef(null);
 
   useEffect(() => {
     apiRequest("/transactions?limit=500")
       .then((result) => setRows(result.transactions))
-      .catch((error) => setApiError(error.message));
+      .catch((error) => setApiError(error.message))
+      .finally(() => setLoadingRows(false));
   }, []);
+
+  useEffect(() => {
+    if (modal?.type !== "form") return undefined;
+    let active = true;
+    Promise.all([
+      apiRequest("/resources/customers?limit=500"),
+      apiRequest("/resources/products?limit=500"),
+    ])
+      .then(([customerResult, productResult]) => {
+        if (!active) return;
+        setCustomers(customerResult.records.filter((record) => record.status === "Active"));
+        setProducts(productResult.records.filter((record) => record.status === "Active"));
+      })
+      .catch((error) => { if (active) setFormError(error.message); })
+      .finally(() => { if (active) setLoadingOptions(false); });
+    return () => { active = false; };
+  }, [modal?.type, modal?.mode]);
   const queryTerms = [searchQuery, globalSearchQuery]
     .flatMap((query) => query.trim().toLowerCase().split(/\s+/))
     .filter(Boolean);
@@ -140,13 +163,14 @@ function RecentTransactionsTable({ globalSearchQuery = "", onDataChange = () => 
   function openTransactionForm(transaction = null) {
     setOpenActionId(null);
     setShowTableMenu(false);
+    setLoadingOptions(true);
     setForm(transaction ? {
-      customer: transaction.customer,
-      product: transaction.product,
+      customerId: transaction.customerId ?? "",
+      productId: transaction.productId ?? "",
       status: transaction.status,
       quantity: String(transaction.quantity),
-      unitPrice: transaction.unitPrice.replace(/[^\d.]/g, ""),
     } : emptyForm);
+    setFormError("");
     setModal({ type: "form", mode: transaction ? "edit" : "add", transaction });
   }
 
@@ -154,24 +178,22 @@ function RecentTransactionsTable({ globalSearchQuery = "", onDataChange = () => 
     event.preventDefault();
 
     const quantity = Number(form.quantity);
-    const unitPrice = Number(form.unitPrice);
-    if (
-      !form.customer.trim() ||
-      !form.product.trim() ||
+    if (saving ||
+      !form.customerId ||
+      !form.productId ||
       !Number.isFinite(quantity) ||
-      !Number.isFinite(unitPrice) ||
-      quantity < 1 ||
-      unitPrice < 0
+      quantity < 1
     ) return;
 
     const transaction = {
-      customer: form.customer.trim(),
-      product: form.product.trim(),
+      customerId: form.customerId,
+      productId: form.productId,
       status: form.status,
       quantity,
-      unitPrice,
     };
 
+    setSaving(true);
+    setFormError("");
     try {
       const result = modal.mode === "edit"
         ? await apiRequest(`/transactions/${modal.transaction.id}`, { method: "PATCH", body: JSON.stringify(transaction) })
@@ -183,7 +205,10 @@ function RecentTransactionsTable({ globalSearchQuery = "", onDataChange = () => 
       setApiError("");
       setModal(null);
     } catch (error) {
+      setFormError(error.message);
       setApiError(error.message);
+    } finally {
+      setSaving(false);
     }
   }
 
@@ -340,7 +365,9 @@ function RecentTransactionsTable({ globalSearchQuery = "", onDataChange = () => 
               </tr>
             </thead>
             <tbody>
-              {visibleTransactions.length > 0 ? visibleTransactions.map((transaction) => {
+              {loadingRows ? (
+                <tr><td className="h-16 px-4 text-center text-[11px] text-[#9CA3AF]" colSpan={9}>Loading transactions…</td></tr>
+              ) : visibleTransactions.length > 0 ? visibleTransactions.map((transaction) => {
                 const { className, Icon } = statusStyles[transaction.status];
                 const isRefunded = transaction.status === "Refunded";
                 const rowTextColor = isRefunded ? "text-[#9CA3AF]" : "text-[#111827]";
@@ -490,27 +517,30 @@ function RecentTransactionsTable({ globalSearchQuery = "", onDataChange = () => 
 
             {modal.type === "form" && (
               <form className="space-y-3" onSubmit={saveTransaction}>
+                {formError && <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700" role="alert">{formError}</p>}
+                {customers.length === 0 || products.length === 0 ? (
+                  <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-800">
+                    Add an active customer and an active product before recording a transaction.
+                  </p>
+                ) : null}
                 <label className="block space-y-1 text-[11px] font-medium text-[#374151]">
-                  Customer
-                  <input
-                    autoFocus
-                    className="h-9 w-full rounded-lg border border-[#E5E7EB] px-3 text-[13px] font-normal text-[#111827] outline-none focus:border-[#9CA3AF]"
-                    onChange={(event) => setForm((current) => ({ ...current, customer: event.target.value }))}
-                    placeholder="Customer name"
-                    required
-                    value={form.customer}
-                  />
+                  Customer profile
+                  <select autoFocus className="h-9 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 text-[13px] font-normal text-[#111827] outline-none focus:border-[#9CA3AF]" onChange={(event) => setForm((current) => ({ ...current, customerId: event.target.value }))} required value={form.customerId}>
+                    <option value="">Select an existing customer</option>
+                    {customers.map((customer) => <option key={customer.id} value={customer.id}>{customer.name}</option>)}
+                  </select>
                 </label>
                 <label className="block space-y-1 text-[11px] font-medium text-[#374151]">
                   Product
-                  <input
-                    className="h-9 w-full rounded-lg border border-[#E5E7EB] px-3 text-[13px] font-normal text-[#111827] outline-none focus:border-[#9CA3AF]"
-                    onChange={(event) => setForm((current) => ({ ...current, product: event.target.value }))}
-                    placeholder="Product name"
-                    required
-                    value={form.product}
-                  />
+                  <select className="h-9 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 text-[13px] font-normal text-[#111827] outline-none focus:border-[#9CA3AF]" onChange={(event) => setForm((current) => ({ ...current, productId: event.target.value }))} required value={form.productId}>
+                    <option value="">Select an existing product</option>
+                    {products.map((product) => <option key={product.id} value={product.id}>{product.name} · {product.stock} in stock · ${Number(product.price).toFixed(2)}</option>)}
+                  </select>
                 </label>
+                {form.productId && (() => {
+                  const selectedProduct = products.find((product) => product.id === form.productId);
+                  return selectedProduct ? <p className="-mt-1 text-[10px] text-[#6B7280]">Catalog price ${Number(selectedProduct.price).toFixed(2)} per unit. Successful transactions reduce available stock.</p> : null;
+                })()}
                 <div className="grid grid-cols-2 gap-3">
                   <label className="block space-y-1 text-[11px] font-medium text-[#374151]">
                     Status
@@ -534,19 +564,6 @@ function RecentTransactionsTable({ globalSearchQuery = "", onDataChange = () => 
                     />
                   </label>
                 </div>
-                <label className="block space-y-1 text-[11px] font-medium text-[#374151]">
-                  Unit price ($)
-                  <input
-                    className="h-9 w-full rounded-lg border border-[#E5E7EB] px-3 text-[13px] font-normal text-[#111827] outline-none focus:border-[#9CA3AF]"
-                    min="0"
-                    onChange={(event) => setForm((current) => ({ ...current, unitPrice: event.target.value }))}
-                    placeholder="0.00"
-                    required
-                    step="0.01"
-                    type="number"
-                    value={form.unitPrice}
-                  />
-                </label>
                 <div className="flex justify-end gap-2 pt-2">
                   <button
                     className="h-9 rounded-lg border border-[#E5E7EB] px-3 text-[12px] font-medium text-[#374151] hover:bg-[#F9FAFB]"
@@ -556,10 +573,11 @@ function RecentTransactionsTable({ globalSearchQuery = "", onDataChange = () => 
                     Cancel
                   </button>
                   <button
-                    className="h-9 rounded-lg bg-[#111827] px-4 text-[12px] font-medium text-white hover:bg-[#1F2937]"
+                    className="h-9 rounded-lg bg-[#111827] px-4 text-[12px] font-medium text-white hover:bg-[#1F2937] disabled:cursor-not-allowed disabled:opacity-50"
+                    disabled={saving || loadingOptions || customers.length === 0 || products.length === 0}
                     type="submit"
                   >
-                    {modal.mode === "add" ? "Add transaction" : "Save changes"}
+                    {saving ? "Saving…" : modal.mode === "add" ? "Add transaction" : "Save changes"}
                   </button>
                 </div>
               </form>

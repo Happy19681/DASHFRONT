@@ -25,35 +25,56 @@ function DashboardResourcePage({ config }) {
   const [recordToEdit, setRecordToEdit] = useState(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [form, setForm] = useState(() => emptyForm(config.fields));
+  const [referenceOptions, setReferenceOptions] = useState({});
   const [revision, setRevision] = useState(0);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState(search);
+  const editableFields = config.fields.filter((field) => !field.readOnly);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setDebouncedSearch(search), 120);
+    return () => window.clearTimeout(timer);
+  }, [search]);
+
+  useEffect(() => {
+    const referenceFields = config.fields.filter((field) => field.type === "reference");
+    if (referenceFields.length === 0) return undefined;
+    let current = true;
+    Promise.all(referenceFields.map(async (field) => {
+      const result = await apiRequest(`/resources/${field.resource}?limit=500`);
+      return [field.resource, result.records.filter((record) => record.status === "Active")];
+    }))
+      .then((entries) => {
+        if (current) setReferenceOptions(Object.fromEntries(entries));
+      })
+      .catch((requestError) => {
+        if (current) setError(requestError.message);
+      });
+    return () => { current = false; };
+  }, [config.resource, config.fields]);
 
   useEffect(() => {
     let current = true;
-    const timer = window.setTimeout(() => {
-      setLoading(true);
-      const query = new URLSearchParams({ limit: "500" });
-      if (search.trim()) query.set("search", search.trim());
-      apiRequest(`/resources/${config.resource}?${query}`)
-        .then((result) => {
-          if (!current) return;
-          setRecords(result.records);
-          setError("");
-        })
-        .catch((requestError) => {
-          if (current) setError(requestError.message);
-        })
-        .finally(() => {
-          if (current) setLoading(false);
-        });
-    }, 180);
+    const query = new URLSearchParams({ limit: "500" });
+    if (debouncedSearch.trim()) query.set("search", debouncedSearch.trim());
+    apiRequest(`/resources/${config.resource}?${query}`)
+      .then((result) => {
+        if (!current) return;
+        setRecords(result.records);
+        setError("");
+      })
+      .catch((requestError) => {
+        if (current) setError(requestError.message);
+      })
+      .finally(() => {
+        if (current) setLoading(false);
+      });
     return () => {
       current = false;
-      window.clearTimeout(timer);
     };
-  }, [config.resource, revision, search]);
+  }, [config.resource, revision, debouncedSearch]);
 
   function startCreate() {
     setRecordToEdit(null);
@@ -65,7 +86,7 @@ function DashboardResourcePage({ config }) {
   function startEdit(record) {
     setRecordToEdit(record);
     setIsFormOpen(true);
-    setForm(Object.fromEntries(config.fields.map((field) => [
+    setForm(Object.fromEntries(editableFields.map((field) => [
       field.key,
       record[field.key] === undefined || record[field.key] === null ? "" : String(record[field.key]),
     ])));
@@ -76,7 +97,7 @@ function DashboardResourcePage({ config }) {
     event.preventDefault();
     setSaving(true);
     setError("");
-    const values = Object.fromEntries(config.fields.map((field) => {
+    const values = Object.fromEntries(editableFields.map((field) => {
       const value = form[field.key];
       return [field.key, field.type === "number" ? Number(value || 0) : value];
     }));
@@ -161,11 +182,14 @@ function DashboardResourcePage({ config }) {
             <tbody className="divide-y divide-gray-100">
               {records.map((record) => (
                 <tr className="text-gray-700" key={record.id}>
-                  {config.fields.map((field) => (
-                    <td className="max-w-[280px] truncate px-4 py-3" key={field.key} title={String(record[field.key] ?? "")}>
-                      {displayValue(field, record[field.key])}
+                  {config.fields.map((field) => {
+                    const value = field.displayKey ? record[field.displayKey] : record[field.key];
+                    return (
+                    <td className="max-w-[280px] truncate px-4 py-3" key={field.key} title={String(value ?? "")}>
+                      {displayValue(field, value)}
+                      {field.key === "stock" && record.lowStock && <span className="ml-2 rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-medium text-amber-700">Low stock</span>}
                     </td>
-                  ))}
+                  );})}
                   <td className="whitespace-nowrap px-4 py-3 text-right">
                     <button aria-label={`Edit ${config.singular ?? "record"}`} className="mr-1 inline-grid size-8 place-items-center rounded-md text-gray-500 hover:bg-gray-100" onClick={() => startEdit(record)} type="button"><Pencil size={15} /></button>
                     <button aria-label={`Delete ${config.singular ?? "record"}`} className="inline-grid size-8 place-items-center rounded-md text-red-600 hover:bg-red-50" onClick={() => deleteRecord(record)} type="button"><Trash2 size={15} /></button>
@@ -191,10 +215,17 @@ function DashboardResourcePage({ config }) {
             {error && <p className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{error}</p>}
             <form className="space-y-3" onSubmit={saveRecord}>
               <div className="grid gap-3 sm:grid-cols-2">
-                {config.fields.map((field) => (
+              {editableFields.map((field) => (
                   <label className={`${labelClass} ${field.type === "textarea" ? "sm:col-span-2" : ""}`} key={field.key}>
                     {field.label}{field.required ? " *" : ""}
-                    {field.type === "select" ? (
+                    {field.type === "reference" ? (
+                      <select className={inputClass} onChange={(event) => setForm((current) => ({ ...current, [field.key]: event.target.value }))} required={field.required} value={form[field.key]}>
+                        <option value="">Select {field.label.toLowerCase()}</option>
+                        {(referenceOptions[field.resource] ?? []).map((record) => (
+                          <option key={record.id} value={record.id}>{record.name}{field.resource === "products" ? ` · ${record.stock} in stock` : ""}</option>
+                        ))}
+                      </select>
+                    ) : field.type === "select" ? (
                       <select className={inputClass} onChange={(event) => setForm((current) => ({ ...current, [field.key]: event.target.value }))} required={field.required} value={form[field.key]}>
                         {field.options.map((option) => <option key={option} value={option}>{option}</option>)}
                       </select>

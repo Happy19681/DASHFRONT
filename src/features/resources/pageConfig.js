@@ -19,13 +19,6 @@ export const pageResources = {
     description: "Save report definitions for the periods you review.",
     fields: [text("title", "Report name", true), select("period", "Period", ["Daily", "Weekly", "Monthly", "Yearly"]), area("description", "Description"), select("status", "Status", ["Saved", "Draft"])],
   },
-  messages: {
-    title: "Messages",
-    singular: "message",
-    resource: "messages",
-    description: "Keep customer and team messages organized.",
-    fields: [text("subject", "Subject", true), text("recipient", "Recipient", true), area("message", "Message", true), select("status", "Status", ["Unread", "Read", "Archived"])],
-  },
   "team-performance": {
     title: "Team Performance",
     singular: "team member",
@@ -59,7 +52,15 @@ export const pageResources = {
     singular: "order",
     resource: "orders",
     description: "Manage order records and their fulfillment status.",
-    fields: [text("orderNumber", "Order number", true), text("customer", "Customer", true), text("product", "Product", true), number("quantity", "Quantity", true, "number"), number("amount", "Amount", true, "currency"), select("status", "Status", ["Pending", "Processing", "Completed", "Cancelled"]), date("date", "Order date")],
+    fields: [
+      text("orderNumber", "Order number", true),
+      { key: "customerId", label: "Customer", type: "reference", resource: "customers", displayKey: "customer", required: true },
+      { key: "productId", label: "Product", type: "reference", resource: "products", displayKey: "product", required: true },
+      number("quantity", "Quantity", true, "number"),
+      { key: "amount", label: "Amount", type: "number", format: "currency", readOnly: true },
+      select("status", "Status", ["Pending", "Processing", "Completed", "Cancelled"]),
+      date("date", "Order date"),
+    ],
   },
   roles: {
     title: "Roles & Permissions",
@@ -95,12 +96,5 @@ export const pageResources = {
     resource: "help-center",
     description: "Create and maintain help-center articles.",
     fields: [text("title", "Article title", true), text("category", "Category", true), area("content", "Article content", true), select("status", "Status", ["Draft", "Published"])],
-  },
-  settings: {
-    title: "System Settings",
-    singular: "setting",
-    resource: "settings",
-    description: "Store editable key-value settings for this dashboard.",
-    fields: [text("key", "Setting key", true), area("value", "Value", true), area("description", "Description")],
   },
 };

@@ -3,7 +3,7 @@ import { NavLink } from "react-router";
 import { Check, ChevronDown, LogOut, Plus, Settings } from "lucide-react";
 import { navigationGroups } from "@/app/navigation";
 import agencyLogo from "@/assets/logo.png";
-import profilePicture from "@/assets/picture.jpg";
+import profilePicture from "@/assets/profile-avatar.jpg";
 
 function SidebarContents({
   activeWorkspace,

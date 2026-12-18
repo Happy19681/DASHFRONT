@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { Bell, ChevronDown, ChevronRight, Command, Inbox, LogOut, Moon, Search, Settings, Sun, X } from "lucide-react";
-import profilePicture from "@/assets/picture.jpg";
+import profilePicture from "@/assets/profile-avatar.jpg";
 import { navigationGroups } from "@/app/navigation";
 
 function DashboardHeader({ onSearchQueryChange, onSignOut, onToggleAvailability, onToggleTheme, searchQuery, theme, userEmail, userAvailability }) {

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { AuthContext } from "@/features/auth/authContext";
-import { apiRequest, clearAuthToken, getAuthToken, setAuthToken } from "@/lib/api";
+import { apiRequest, clearApiCache, clearAuthToken, getAuthToken, setAuthToken } from "@/lib/api";
 
 export function AuthProvider({ children }) {
   const [token, setToken] = useState(() => getAuthToken());
@@ -9,6 +9,7 @@ export function AuthProvider({ children }) {
 
   const logout = useCallback(() => {
     clearAuthToken();
+    clearApiCache();
     setToken(null);
     setUser(null);
     setIsLoading(false);
